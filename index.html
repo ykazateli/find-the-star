@@ -29,7 +29,17 @@
         }
 
         .header h1 { font-size: 1.8rem; color: #4a3520; margin-bottom: 5px; }
-        .header p { color: #7a5a3a; font-size: 1rem; margin-bottom: 15px; }
+        
+        /* Стили для умной шапки */
+        .header .game-instruction { 
+            color: #7a5a3a; 
+            font-size: 1rem; 
+            margin-bottom: 15px; 
+            line-height: 1.4;
+        }
+
+        .desktop-text { display: inline; }
+        .mobile-text { display: none; }
 
         .sky-wrapper {
             position: relative;
@@ -72,7 +82,7 @@
 
         .star-normal { width: 40px; opacity: 0.7; }
 
-        /* Вифлеемская звезда (фиксированные координаты) */
+        /* Вифлеемская звезда */
         .star-bethlehem {
             position: absolute;
             left: 85%;
@@ -82,7 +92,7 @@
             opacity: 0.5; 
             transition: opacity 0.5s, filter 0.5s, transform 0.5s;
             z-index: 4;
-            pointer-events: none; /* Изначально не кликабельна */
+            pointer-events: none;
         }
 
         .star-bethlehem.glowing {
@@ -157,63 +167,33 @@
         .footer { margin-top: 20px; text-align: center; }
         .footer a { color: #4A90D9; text-decoration: none; font-weight: 500; font-size: 0.95rem; border-bottom: 1px solid #4A90D9; }
 
-        /* Напоминание о повороте экрана */
-        .orientation-hint {
-            display: none; /* По умолчанию скрыто */
-            background: #fff6e8;
-            color: #4a3520;
-            padding: 12px 20px;
-            border-radius: 20px;
-            border: 2px solid #b48a62;
-            font-weight: 600;
-            text-align: center;
-            margin-bottom: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .orientation-hint .close-hint {
-            background: #b48a62;
-            color: white;
-            border: none;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            margin: 0;
-            box-shadow: none;
-        }
-
-        /* Показываем напоминание только на телефонах (ширина меньше 768px) */
+        /* Адаптив для телефонов */
         @media (max-width: 768px) {
-            .orientation-hint {
-                display: flex;
-            }
+            .desktop-text { display: none; }
+            .mobile-text { display: inline; }
+            .header h1 { font-size: 1.5rem; }
+            .header .game-instruction { font-size: 0.95rem; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Напоминание о горизонтальном экране (видно только на телефонах) -->
-    <div class="orientation-hint" id="orientationHint">
-        📱 Для удобства игры переверните телефон горизонтально
-        <button class="close-hint" onclick="document.getElementById('orientationHint').style.display='none'">Понятно</button>
-    </div>
-
     <div class="app-container">
         <div class="header">
             <h1>✨ Найди Вифлеемскую звезду ✨</h1>
-            <p>Небо сегодня слишком звёздное и мешает мудрецам видеть главную звезду. Погаси звёзды в правильном порядке: от самой маленькой (4 луча до самой большой 11 лучей!)!</p>
+            <p class="game-instruction">
+                <!-- Текст для ПК -->
+                <span class="desktop-text">Небо сегодня слишком звёздное и мешает мудрецам видеть главную звезду. Погаси звёзды в правильном порядке: от самой маленькой (4 луча до самой большой 11 лучей!)!</span>
+                <!-- Текст для телефона -->
+                <span class="mobile-text">📱 Поверни экран горизонтально! Погаси звёзды от 4 до 11 лучей!</span>
+            </p>
         </div>
 
         <div class="sky-wrapper">
             <div class="sky-container" id="sky">
                 <img src="magi.png" class="magi" alt="Волхвы" id="magiImg">
                 
-                <!-- Вифлеемская звезда зафиксирована в правом верхнем углу -->
+                <!-- Вифлеемская звезда -->
                 <img src="star_12.png" class="star-bethlehem" id="bethlehemStar">
             </div>
             
@@ -246,7 +226,7 @@
             { src: 'star_11.png', isCorrect: false }
         ];
 
-        // Свободные места для обычных звезд (без правого верхнего угла, где Вифлеемская)
+        // Свободные места для обычных звезд
         const freePositions = [
             { left: 10, top: 10 },
             { left: 30, top: 15 },
@@ -295,16 +275,16 @@
                     // Зажигаем Вифлеемскую
                     bethlehemStar.style.opacity = '1';
                     bethlehemStar.classList.add('glowing');
-                    bethlehemStar.style.pointerEvents = 'auto'; // Теперь на неё можно нажать
+                    bethlehemStar.style.pointerEvents = 'auto';
                     
-                    // Делаем клик по ней финальным аккордом
+                    // Финальный аккорд
                     bethlehemStar.onclick = () => {
                         bethlehemStar.style.transform = 'scale(1.3)';
                         bethlehemStar.style.filter = 'drop-shadow(0 0 50px rgba(253, 216, 53, 1)) brightness(2)';
                     };
 
                     resetBtn.style.display = 'inline-block';
-                    gameFinished = true; // Игра завершена (стих показан), но звезду нажать можно
+                    gameFinished = true;
                 }
             } else {
                 showError(element);
@@ -332,9 +312,7 @@
 
         // ============ ОТРИСОВКА ============
         function renderStars() {
-            // Удаляем старые обычные звезды (Вифлеемскую не трогаем)
             sky.querySelectorAll('.star-normal').forEach(el => el.remove());
-            
             currentIndex = 0;
 
             const shuffledPositions = shuffleArray([...freePositions]);
@@ -363,7 +341,7 @@
             resetBtn.style.display = 'none';
             soundBtn.style.display = 'none';
             
-            // Сбрасываем Вифлеемскую звезду
+            // Сбрасываем Вифлеемскую
             bethlehemStar.style.opacity = '0.5';
             bethlehemStar.classList.remove('glowing');
             bethlehemStar.style.pointerEvents = 'none';
